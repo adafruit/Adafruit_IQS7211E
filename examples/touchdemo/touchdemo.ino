@@ -10,15 +10,13 @@ Adafruit_IQS7211E trackpad;
 void setup() {
   Serial.begin(115200);
   // Wait for the Serial Monitor on native-USB boards. Remove this wait when
-  // running without a computer attached; it does not block on a Metro 328.
+  // running without a computer attached.
   while (!Serial) {
     delay(10);
   }
   delay(250);
 
   Serial.print(F("Adafruit IQS7211E touch demo\n\r"));
-  Serial.print(F("42 points: Rev B or repaired Rev A wiring required.\n\r"));
-  Serial.print(F("Keep the pad untouched during startup calibration.\n\r"));
   if (!trackpad.begin()) {
     Serial.print(F("Trackpad initialization failed; error="));
     Serial.print((int)trackpad.getLastError());
@@ -39,25 +37,13 @@ void setup() {
   Serial.print(trackpad.getFirmwareMajor());
   Serial.print('.');
   Serial.print(trackpad.getFirmwareMinor());
-  Serial.print(F("; I2C polling, no RDY pin\n\r"));
-  Serial.print(F("Touch or slide one or two fingers; send c to recalibrate.\n\r"));
+  Serial.print(F("\n\r"));
+  Serial.print(F("Touch or slide one or two fingers.\n\r"));
   Serial.print(F("Fingers\tSlot\tX\tY\tStrength\tArea\n\r"));
 }
 
 void loop() {
-  if (Serial.available() && Serial.read() == 'c') {
-    Serial.print(F("Calibrating: lift all fingers.\n\r"));
-    delay(1000);
-    if (!trackpad.calibrate()) {
-      Serial.print(F("Calibration failed\n\r"));
-    }
-  }
-
   if (!trackpad.readData()) {
-    Serial.print(F("Read failed; error="));
-    Serial.print((int)trackpad.getLastError());
-    Serial.print(F("\n\r"));
-    delay(100);
     return;
   }
 
