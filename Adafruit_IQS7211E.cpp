@@ -105,7 +105,13 @@ bool Adafruit_IQS7211E::begin(TwoWire* wire, int16_t readyPin) {
     }
   }
 
-  // Calibration and acquisition defaults for the Adafruit 7 TX by 6 RX pad.
+  // Baseline: IQS7211E_init.h from Azoteq's Mini Trackpad EV-Kit Arduino
+  // example v1.1 (2023-07-14, AZP1190B1). Comments below distinguish those
+  // values from Adafruit board choices and changes made during bench tuning.
+  // Adafruit bring-up: zero unused ALP compensation and TP gains 1/4/5.
+  // Bench tuning: TP compensation divider 12 -> 6 avoids ATI saturation.
+  // Azoteq: TP drift 50, target 300, minimum-count re-ATI 50; ALP gains,
+  // compensation divider, drift limit and target are retained unchanged.
   bool configured =
       setALPCompensation(IQS7211E_ENGINE_A, 0) &&
       setALPCompensation(IQS7211E_ENGINE_B, 0) && setATICoarseDivider(1) &&
@@ -118,6 +124,10 @@ bool Adafruit_IQS7211E::begin(TwoWire* wire, int16_t readyPin) {
       setATICompensationDivider(4, IQS7211E_ALP) &&
       setATIDriftLimit(20, IQS7211E_ALP) && setATITarget(200, IQS7211E_ALP);
 
+  // Azoteq: non-active report intervals, reference update/retry times,
+  // communication timeout, watchdog, TP auto-ATI and oscillator settings.
+  // Adafruit: active reports 10 -> 20 ms, manual active mode, no automatic
+  // mode timeouts, explicit window termination, and ALP auto-ATI/events off.
   configured = configured && setReportRate(20) &&
                setReportRate(50, IQS7211E_MODE_IDLE_TOUCH) &&
                setReportRate(20, IQS7211E_MODE_IDLE) &&
@@ -141,7 +151,9 @@ bool Adafruit_IQS7211E::begin(TwoWire* wire, int16_t readyPin) {
                enableEvent(IQS7211E_EVENT_TOUCH, false) &&
                setOscillator(IQS7211E_OSC_14MHZ) && setOscillatorAdjustment(0);
 
-  // ALP is configured but inactive while manual active mode is selected.
+  // Azoteq: ALP sensing method, count filter, threshold, debounce and betas.
+  // ALP remains inactive in our manual active mode; electrode masks below
+  // follow the Adafruit PCB's RX/TX connections.
   configured = configured && setALPSensingMethod(IQS7211E_MUTUAL_CAPACITIVE) &&
                enableALPCountFilter(true) && setALPThreshold(8) &&
                setALPDebounce(4, 4) && setALPCountBeta(IQS7211E_LP1, 220) &&
@@ -158,6 +170,11 @@ bool Adafruit_IQS7211E::begin(TwoWire* wire, int16_t readyPin) {
     configured = enableALPTransmitter(pin, enabled);
   }
 
+  // Adafruit bring-up choices: 250 kHz sensing (period 26, fraction 127),
+  // NM static off, and 80 pF for both sensors. These are starting choices,
+  // not values established by a complete analog-optimization sweep.
+  // Azoteq: 0 V discharge, RF filter off, 10 uA bias, 1023-count limit and
+  // 64 initial cycles are retained.
   for (uint8_t index = 0; index < 2 && configured; index++) {
     iqs7211e_sensor_t sensor = (iqs7211e_sensor_t)index;
     configured = setConversionPeriod(26, sensor) &&
@@ -170,6 +187,12 @@ bool Adafruit_IQS7211E::begin(TwoWire* wire, int16_t readyPin) {
                  setCountLimit(IQS7211E_COUNT_1023, sensor) &&
                  setInitialDelay(IQS7211E_INIT_64, sensor);
   }
+  // Adafruit board choices: Auto-Prox off, 6 RX/7 TX, two fingers instead
+  // of the example's one, no edge trim, and settings version 0.2.
+  // Bench tuning: touch set/clear 32/16 -> 24/20 improved release; finger
+  // split 3 -> 1 reduced false splitting in the direct-touch trials.
+  // Azoteq: 1000-unit ranges, orientation, MAV/dynamic IIR enables, filter
+  // speeds 6/124, betas 7/128 and stationary threshold 20 are retained.
   configured = configured &&
                setAutoProxCycles(IQS7211E_LP1, IQS7211E_AUTOPROX_DISABLED) &&
                setAutoProxCycles(IQS7211E_LP2, IQS7211E_AUTOPROX_DISABLED) &&
@@ -182,7 +205,8 @@ bool Adafruit_IQS7211E::begin(TwoWire* wire, int16_t readyPin) {
                setStationaryThreshold(20) && setEdgeTrim(IQS7211E_AXIS_X, 0) &&
                setEdgeTrim(IQS7211E_AXIS_Y, 0) && setSettingsVersion(0, 2);
 
-  // Gesture detection is disabled; these are the starting values if enabled.
+  // Adafruit choice: disable gestures by default. Azoteq's gesture times,
+  // distances, swipe angle and palm threshold are retained for later use.
   configured = configured &&
                enableGesture(IQS7211E_GESTURE_SINGLE_TAP, false) &&
                enableGesture(IQS7211E_GESTURE_DOUBLE_TAP, false) &&
@@ -205,11 +229,12 @@ bool Adafruit_IQS7211E::begin(TwoWire* wire, int16_t readyPin) {
                setSwipeConsecutiveDistance(IQS7211E_AXIS_Y, 100) &&
                setSwipeAngle(23) && setPalmThreshold(30);
 
-  // RX rows bottom-to-top, then TX columns left-to-right.
+  // Adafruit PCB mapping: RX rows bottom-to-top, then TX columns left-to-right.
   const uint8_t mapping[IQS7211E_MAX_ELECTRODES] = {0,  1,  2, 6, 4, 5, 12,
                                                     11, 10, 9, 8, 7, 3};
   configured = configured && setElectrodeMapping(mapping);
-  // Pair one block A row with one block B row on the same transmitter.
+  // Adafruit cycle allocation: pair one block A row with one block B row
+  // on the same transmitter, covering this PCB's 42 points in 21 cycles.
   for (uint8_t cycle = 0; cycle < IQS7211E_SENSING_CYCLES && configured;
        cycle++) {
     uint8_t channel = (cycle / 3) * 6 + cycle % 3;
