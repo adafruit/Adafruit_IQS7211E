@@ -56,10 +56,15 @@ Settings are volatile; another `begin()` restores the defaults.
 If startup reaches calibration but reports an ATI error, the configuration API
 remains available for adjusting the settings and retrying `calibrate()`.
 
-Setters return success, and `getLastError()` reports failures. Configuration
-getters read the chip and return zero/false on failure, except touch-threshold
-getters and cycle-channel getters, which return 255. Check the error immediately
-when zero or 255 is also a valid setting. Request-based communication requires
+Setters return success, and `getLastError()` reports detected failures. Ordinary
+configuration field getters use `Adafruit_BusIO_RegisterBits` directly: a failed
+read can appear as the field's maximum value (255 for a byte, true for a bit),
+and the chip's invalid-window response can also look like a valid field value.
+`getLastError()` therefore does not detect every field-read failure. Window
+setup/termination failures still return zero/false, except touch-threshold and
+cycle-channel getters, which return 255. Whole-register getters, electrode-count
+validation, initialization, calibration, and touch acquisition retain checked
+reads. Request-based communication requires
 RDY and explicit command termination; an operation returning
 `IQS7211E_ERROR_NOT_READY` should be retried after RDY goes low. Low-power
 Auto-Prox can cause long clock stretching on firmware 1.1, so use RDY and

@@ -230,16 +230,6 @@ typedef enum {
 } iqs7211e_error_t;
 
 #pragma pack(push, 1)
-/** Checked oscillator settings, Table A.8. */
-typedef union {
-  uint16_t value; ///< Complete register.
-  struct {
-    uint16_t adjustment : 4; ///< Frequency adjustment encoding.
-    uint16_t oscillator : 1; ///< Oscillator selection.
-    uint16_t reserved : 11;  ///< Reserved.
-  } bits;                    ///< Named fields.
-} iqs7211e_oscillator_settings_t;
-
 /** Checked system-command snapshot, Table A.6. */
 typedef union {
   uint16_t value; ///< Register 0x33, little endian.
@@ -259,8 +249,8 @@ typedef union {
   } bits; ///< Named command fields for the checked read.
 } iqs7211e_system_t;
 
-/** Checked word/byte snapshot for byte-sized settings (section 12).
- * Configuration getters check the full word for 0xEEEE before decoding it.
+/** Checked byte-pair snapshot for electrode-count validation (section 12).
+ * Layout updates require a valid count before indexing the electrode map.
  */
 typedef union {
   uint16_t value; ///< Complete little-endian register.
@@ -269,95 +259,6 @@ typedef union {
     uint8_t high; ///< High byte, whose meaning depends on the named register.
   } bytes;        ///< Named byte layout.
 } iqs7211e_word_t;
-
-/** Checked ATI gain register, Table A.5. */
-typedef union {
-  uint16_t value; ///< Complete register.
-  struct {
-    uint16_t coarseDivider : 5; ///< Coarse fractional divider.
-    uint16_t multiplier : 4;    ///< Coarse multiplier.
-    uint16_t fineDivider : 5;   ///< Fine fractional divider.
-    uint16_t reserved : 2;      ///< Reserved.
-  } bits;                       ///< Named fields.
-} iqs7211e_gain_t;
-
-/** Checked communication/event configuration, Table A.7. */
-typedef union {
-  uint16_t value; ///< Complete register.
-  struct {
-    uint16_t reserved0 : 2;            ///< Reserved.
-    uint16_t trackpadAutoATI : 1;      ///< Automatic trackpad calibration.
-    uint16_t alpAutoATI : 1;           ///< Automatic ALP calibration.
-    uint16_t communicationRequest : 1; ///< Explicit request instead of stretch.
-    uint16_t watchdog : 1;             ///< Watchdog enabled.
-    uint16_t commandTermination : 1;   ///< 0xFF terminates the window.
-    uint16_t manualMode : 1;           ///< Host selects charging modes.
-    uint16_t eventMode : 1;            ///< Report only enabled events.
-    uint16_t gestureEvent : 1;         ///< Gesture event enabled.
-    uint16_t trackpadEvent : 1;        ///< Trackpad movement event enabled.
-    uint16_t atiEvent : 1;             ///< Calibration event enabled.
-    uint16_t reserved12 : 1;           ///< Reserved.
-    uint16_t alpEvent : 1;             ///< ALP event enabled.
-    uint16_t touchEvent : 1; ///< Individual-channel touch event enabled.
-    uint16_t reserved15 : 1; ///< Reserved.
-  } bits;                    ///< Named fields.
-} iqs7211e_config_t;
-
-/** Checked hardware configuration, Table A.12. */
-typedef union {
-  uint16_t value; ///< Complete register.
-  struct {
-    uint16_t initialDelay : 2;      ///< Initial cycle delay encoding.
-    uint16_t lp1AutoProx : 3;       ///< ALP-only LP1 Auto-Prox encoding.
-    uint16_t lp2AutoProx : 3;       ///< ALP-only LP2 Auto-Prox encoding.
-    uint16_t countLimit : 2;        ///< Maximum-count encoding.
-    uint16_t opampBias : 2;         ///< Amplifier bias encoding.
-    uint16_t capacitor : 1;         ///< Internal capacitor selection.
-    uint16_t rfFilter : 1;          ///< RF filter enabled.
-    uint16_t halfVoltDischarge : 1; ///< Discharge to 0.5 V rather than 0 V.
-    uint16_t nmStatic : 1;          ///< NM input static mode.
-  } bits;                           ///< Named fields.
-} iqs7211e_hardware_t;
-
-/** Checked trackpad configuration, Table A.13. */
-typedef union {
-  uint16_t value; ///< Complete register.
-  struct {
-    uint16_t flipX : 1;     ///< Reverse X.
-    uint16_t flipY : 1;     ///< Reverse Y.
-    uint16_t swapXY : 1;    ///< Swap output axes.
-    uint16_t iirFilter : 1; ///< IIR enabled.
-    uint16_t staticIIR : 1; ///< Fixed IIR damping instead of dynamic.
-    uint16_t mavFilter : 1; ///< Moving average enabled.
-    uint16_t reserved : 2;  ///< Reserved.
-    uint16_t receivers : 8; ///< Number of logical receivers.
-  } bits;                   ///< Named fields.
-} iqs7211e_trackpad_t;
-
-/** Checked bit-addressed register for electrode and gesture selections.
- * A named wire layout avoids shifting an unchecked I2C error into a setting.
- */
-typedef union {
-  uint16_t value; ///< Complete register.
-  struct {
-    uint16_t b0 : 1;  ///< Bit 0.
-    uint16_t b1 : 1;  ///< Bit 1.
-    uint16_t b2 : 1;  ///< Bit 2.
-    uint16_t b3 : 1;  ///< Bit 3.
-    uint16_t b4 : 1;  ///< Bit 4.
-    uint16_t b5 : 1;  ///< Bit 5.
-    uint16_t b6 : 1;  ///< Bit 6.
-    uint16_t b7 : 1;  ///< Bit 7.
-    uint16_t b8 : 1;  ///< Bit 8.
-    uint16_t b9 : 1;  ///< Bit 9.
-    uint16_t b10 : 1; ///< Bit 10.
-    uint16_t b11 : 1; ///< Bit 11.
-    uint16_t b12 : 1; ///< Bit 12.
-    uint16_t b13 : 1; ///< Bit 13.
-    uint16_t b14 : 1; ///< Bit 14.
-    uint16_t b15 : 1; ///< Bit 15.
-  } bits; ///< Bit positions named by the method's enum or electrode index.
-} iqs7211e_bits_t;
 
 /** Information word, datasheet v1.6 Table A.3, least significant field first.
  */
