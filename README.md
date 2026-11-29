@@ -56,8 +56,10 @@ Settings are volatile; another `begin()` restores the defaults.
 If startup reaches calibration but reports an ATI error, the configuration API
 remains available for adjusting the settings and retrying `calibrate()`.
 
-Setters return success, and `getLastError()` reports detected failures. Ordinary
-configuration field getters use `Adafruit_BusIO_RegisterBits` directly: a failed
+Field setters use BusIO's read/modify/write directly. Their result reports the
+write and window closure, without a separate read check. `getLastError()` reports
+detected failures. Ordinary configuration field getters use
+`Adafruit_BusIO_RegisterBits` directly: a failed
 read can appear as the field's maximum value (255 for a byte, true for a bit),
 and the chip's invalid-window response can also look like a valid field value.
 `getLastError()` therefore does not detect every field-read failure. Window
