@@ -26,8 +26,8 @@ bool Adafruit_IQS7211E::setElectrodeCounts(uint8_t receivers,
   Adafruit_BusIO_Register tx(_i2c, IQS7211E_REG_TX_COUNT, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits rxCount(&rx, 8, 8);
   Adafruit_BusIO_RegisterBits txCount(&tx, 8, 0);
-  return finishSetting(rxCount.write(receivers) && txCount.write(transmitters),
-                       true);
+  return finishAccess(rxCount.write(receivers) && txCount.write(transmitters),
+                      true);
 }
 
 /*!
@@ -78,7 +78,7 @@ bool Adafruit_IQS7211E::setElectrodeMapping(
   uint8_t bytes[14] = {};
   memcpy(bytes, mapping, IQS7211E_MAX_ELECTRODES);
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_MAPPING, 2, LSBFIRST);
-  return finishSetting(reg.write(bytes, sizeof(bytes)), true);
+  return finishAccess(reg.write(bytes, sizeof(bytes)), true);
 }
 
 /*!
@@ -105,7 +105,7 @@ bool Adafruit_IQS7211E::getElectrodeMapping(
       }
     }
   }
-  if (!finishSetting(read)) {
+  if (!finishAccess(read)) {
     return false;
   }
   memcpy(mapping, bytes, IQS7211E_MAX_ELECTRODES);
@@ -176,17 +176,17 @@ bool Adafruit_IQS7211E::setSensingCycle(uint8_t cycle, uint8_t channelA,
                                 LSBFIRST);
     Adafruit_BusIO_RegisterBits byte(&reg, 8, 8 * (offset % 2));
     if (!byte.write(bytes[i])) {
-      return finishSetting(false, true);
+      return finishAccess(false, true);
     }
   }
   if (cycle == IQS7211E_SENSING_CYCLES - 1) {
     Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CYCLES + 31, 2, LSBFIRST);
     Adafruit_BusIO_RegisterBits finalControl(&reg, 8, 8);
     if (!finalControl.write(IQS7211E_FINAL_CYCLE_CONTROL)) {
-      return finishSetting(false, true);
+      return finishAccess(false, true);
     }
   }
-  return finishSetting(true, true);
+  return finishAccess(true, true);
 }
 
 /*!
@@ -209,7 +209,7 @@ uint8_t Adafruit_IQS7211E::getSensingCycleChannel(uint8_t cycle,
                               LSBFIRST);
   Adafruit_BusIO_RegisterBits sensingCycleChannel(&reg, 8, 8 * (offset % 2));
   uint8_t value = (uint8_t)sensingCycleChannel.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return IQS7211E_CHANNEL_DISABLED;
   }
   return value;
@@ -231,7 +231,7 @@ bool Adafruit_IQS7211E::enableAutoATI(bool enabled, iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits autoATI(&reg, 1, position);
   bool written = autoATI.write(enabled);
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -254,7 +254,7 @@ bool Adafruit_IQS7211E::setAutoProxCycles(iqs7211e_low_power_t mode,
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_HARDWARE, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits autoProx(&reg, 3, position);
   bool written = autoProx.write(cycles);
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -274,7 +274,7 @@ bool Adafruit_IQS7211E::setEdgeTrim(iqs7211e_axis_t axis, uint8_t trim) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_EDGE_TRIM, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits edgeTrim(&reg, 8, position);
   bool written = edgeTrim.write(trim);
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -294,7 +294,7 @@ bool Adafruit_IQS7211E::setOrientation(bool flipX, bool flipY, bool swapXY) {
   Adafruit_BusIO_RegisterBits swap(&reg, 1, 2);
   bool written =
       xReverse.write(flipX) && yReverse.write(flipY) && swap.write(swapXY);
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -314,7 +314,7 @@ bool Adafruit_IQS7211E::setTouchThresholds(uint8_t set, uint8_t clear) {
   Adafruit_BusIO_RegisterBits setThreshold(&reg, 8, 0);
   Adafruit_BusIO_RegisterBits clearThreshold(&reg, 8, 8);
   bool written = setThreshold.write(set) && clearThreshold.write(clear);
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -332,7 +332,7 @@ bool Adafruit_IQS7211E::setALPDebounce(uint8_t setCycles, uint8_t clearCycles) {
   Adafruit_BusIO_RegisterBits clearDebounce(&reg, 8, 8);
   bool written =
       setDebounce.write(setCycles) && clearDebounce.write(clearCycles);
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -351,7 +351,7 @@ bool Adafruit_IQS7211E::setSettingsVersion(uint8_t major, uint8_t minor) {
   Adafruit_BusIO_RegisterBits majorVersion(&reg, 8, 8);
   Adafruit_BusIO_RegisterBits minorVersion(&reg, 8, 0);
   bool written = majorVersion.write(major) && minorVersion.write(minor);
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -371,7 +371,7 @@ bool Adafruit_IQS7211E::setReportRate(uint16_t milliseconds,
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_REPORT_RATE + mode, 2,
                               LSBFIRST);
-  return finishSetting(reg.write(milliseconds), true);
+  return finishAccess(reg.write(milliseconds), true);
 }
 
 /*!
@@ -389,7 +389,7 @@ bool Adafruit_IQS7211E::setModeTimeout(iqs7211e_mode_t mode, uint16_t seconds) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_MODE_TIMEOUT + mode, 2,
                               LSBFIRST);
-  return finishSetting(reg.write(seconds), true);
+  return finishAccess(reg.write(seconds), true);
 }
 
 /*!
@@ -407,7 +407,7 @@ bool Adafruit_IQS7211E::setResolution(uint16_t x, uint16_t y) {
   }
   Adafruit_BusIO_Register first(_i2c, IQS7211E_REG_X_RESOLUTION, 2, LSBFIRST);
   Adafruit_BusIO_Register second(_i2c, IQS7211E_REG_Y_RESOLUTION, 2, LSBFIRST);
-  return finishSetting(first.write(x) && second.write(y), true);
+  return finishAccess(first.write(x) && second.write(y), true);
 }
 
 /*!
@@ -427,7 +427,7 @@ bool Adafruit_IQS7211E::setDynamicFilterSpeeds(uint16_t bottom, uint16_t top) {
                                 LSBFIRST);
   Adafruit_BusIO_Register second(_i2c, IQS7211E_REG_FILTER_TOP_SPEED, 2,
                                  LSBFIRST);
-  return finishSetting(first.write(bottom) && second.write(top), true);
+  return finishAccess(first.write(bottom) && second.write(top), true);
 }
 
 /*!
@@ -442,7 +442,7 @@ bool Adafruit_IQS7211E::setPowerMode(iqs7211e_mode_t mode) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SYSTEM, 2, LSBFIRST);
   iqs7211e_system_t previous;
   if (!reg.read(&previous.value) || previous.value == IQS7211E_INVALID_WORD) {
-    return finishSetting(false, true);
+    return finishAccess(false, true);
   }
   // Table A.6 mixes commands and persistent fields. Build a fresh command
   // so a read/modify/write cannot replay reset, reseed or ATI requests.
@@ -450,7 +450,7 @@ bool Adafruit_IQS7211E::setPowerMode(iqs7211e_mode_t mode) {
   command.bits.mode = previous.bits.mode;
   command.bits.txTest = previous.bits.txTest;
   command.bits.mode = mode;
-  return finishSetting(reg.write(command.value), true);
+  return finishAccess(reg.write(command.value), true);
 }
 
 /*!
@@ -465,7 +465,7 @@ bool Adafruit_IQS7211E::enableTXTest(bool enabled) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SYSTEM, 2, LSBFIRST);
   iqs7211e_system_t previous;
   if (!reg.read(&previous.value) || previous.value == IQS7211E_INVALID_WORD) {
-    return finishSetting(false, true);
+    return finishAccess(false, true);
   }
   // Table A.6 mixes commands and persistent fields. Build a fresh command
   // so a read/modify/write cannot replay reset, reseed or ATI requests.
@@ -473,7 +473,7 @@ bool Adafruit_IQS7211E::enableTXTest(bool enabled) {
   command.bits.mode = previous.bits.mode;
   command.bits.txTest = previous.bits.txTest;
   command.bits.txTest = enabled;
-  return finishSetting(reg.write(command.value), true);
+  return finishAccess(reg.write(command.value), true);
 }
 
 /*!
@@ -493,7 +493,7 @@ bool Adafruit_IQS7211E::queueATI(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SYSTEM, 2, LSBFIRST);
   iqs7211e_system_t previous;
   if (!reg.read(&previous.value) || previous.value == IQS7211E_INVALID_WORD) {
-    return finishSetting(false, true);
+    return finishAccess(false, true);
   }
   // Table A.6 mixes commands and persistent fields. Build a fresh command
   // so a read/modify/write cannot replay reset, reseed or ATI requests.
@@ -505,7 +505,7 @@ bool Adafruit_IQS7211E::queueATI(iqs7211e_sensor_t sensor) {
   } else {
     command.bits.trackpadATI = true;
   }
-  return finishSetting(reg.write(command.value), true);
+  return finishAccess(reg.write(command.value), true);
 }
 
 /*!
@@ -524,7 +524,7 @@ bool Adafruit_IQS7211E::reseed(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SYSTEM, 2, LSBFIRST);
   iqs7211e_system_t previous;
   if (!reg.read(&previous.value) || previous.value == IQS7211E_INVALID_WORD) {
-    return finishSetting(false, true);
+    return finishAccess(false, true);
   }
   // Table A.6 mixes commands and persistent fields. Build a fresh command
   // so a read/modify/write cannot replay reset, reseed or ATI requests.
@@ -536,7 +536,7 @@ bool Adafruit_IQS7211E::reseed(iqs7211e_sensor_t sensor) {
   } else {
     command.bits.trackpadReseed = true;
   }
-  return finishSetting(reg.write(command.value), true);
+  return finishAccess(reg.write(command.value), true);
 }
 
 /*!
@@ -555,7 +555,7 @@ bool Adafruit_IQS7211E::suspend() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SYSTEM, 2, LSBFIRST);
   iqs7211e_system_t previous;
   if (!reg.read(&previous.value) || previous.value == IQS7211E_INVALID_WORD) {
-    return finishSetting(false, true);
+    return finishAccess(false, true);
   }
   // Table A.6 mixes commands and persistent fields. Build a fresh command
   // so a read/modify/write cannot replay reset, reseed or ATI requests.
@@ -563,7 +563,7 @@ bool Adafruit_IQS7211E::suspend() {
   command.bits.mode = previous.bits.mode;
   command.bits.txTest = previous.bits.txTest;
   command.bits.suspend = true;
-  return finishSetting(reg.write(command.value), true);
+  return finishAccess(reg.write(command.value), true);
 }
 
 /*!
@@ -579,7 +579,7 @@ bool Adafruit_IQS7211E::enableEvent(iqs7211e_event_t event, bool enabled) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits enable(&reg, 1, event);
   bool written = enable.write(enabled);
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -594,7 +594,7 @@ bool Adafruit_IQS7211E::getEventEnabled(iqs7211e_event_t event) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits eventEnabled(&reg, 1, event);
   bool value = (bool)eventEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return false;
   }
   return value;
@@ -614,7 +614,7 @@ bool Adafruit_IQS7211E::enableGesture(iqs7211e_gesture_t gesture,
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_GESTURE_ENABLE, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits enable(&reg, 1, gesture);
   bool written = enable.write(enabled);
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -629,7 +629,7 @@ bool Adafruit_IQS7211E::getGestureEnabled(iqs7211e_gesture_t gesture) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_GESTURE_ENABLE, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits gestureEnabled(&reg, 1, gesture);
   bool value = (bool)gestureEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return false;
   }
   return value;
@@ -651,7 +651,7 @@ bool Adafruit_IQS7211E::enableALPReceiver(uint8_t pin, bool enabled) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_SETUP, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits enable(&reg, 1, pin);
   bool written = enable.write(enabled);
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -669,7 +669,7 @@ bool Adafruit_IQS7211E::getALPReceiverEnabled(uint8_t pin) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_SETUP, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aLPReceiverEnabled(&reg, 1, pin);
   bool value = (bool)aLPReceiverEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return false;
   }
   return value;
@@ -691,7 +691,7 @@ bool Adafruit_IQS7211E::enableALPTransmitter(uint8_t pin, bool enabled) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_TRANSMITTERS, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits enable(&reg, 1, pin);
   bool written = enable.write(enabled);
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -709,7 +709,7 @@ bool Adafruit_IQS7211E::getALPTransmitterEnabled(uint8_t pin) {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_TRANSMITTERS, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aLPTransmitterEnabled(&reg, 1, pin);
   bool value = (bool)aLPTransmitterEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return false;
   }
   return value;
@@ -746,7 +746,7 @@ bool Adafruit_IQS7211E::prepareCommunication(bool requireInitialized) {
  * @param success Whether the register access succeeded.
  * @param changed True for a write, which invalidates cached touch coordinates.
  * @return True if both the access and window termination succeeded. */
-bool Adafruit_IQS7211E::finishSetting(bool success, bool changed) {
+bool Adafruit_IQS7211E::finishAccess(bool success, bool changed) {
   if (changed) {
     _validData = false;
   }
@@ -786,7 +786,7 @@ bool Adafruit_IQS7211E::beginConfiguration() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits termination(&reg, 1, 6);
   if (!termination.write(true)) {
-    return finishSetting(false);
+    return finishAccess(false);
   }
   _commandTermination = true;
   _configuring = true;
@@ -870,7 +870,7 @@ bool Adafruit_IQS7211E::enableCommandTermination(bool enabled) {
   if (written) {
     _commandTermination = enabled;
   }
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -893,7 +893,7 @@ bool Adafruit_IQS7211E::enableCommunicationRequest(bool enabled) {
   if (written) {
     _communicationRequest = enabled;
   }
-  return finishSetting(written, true);
+  return finishAccess(written, true);
 }
 
 /*!
@@ -907,7 +907,7 @@ bool Adafruit_IQS7211E::getCommandTerminationEnabled() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits commandTerminationEnabled(&reg, 1, 6);
   bool value = (bool)commandTerminationEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -924,7 +924,7 @@ bool Adafruit_IQS7211E::getCommunicationRequestEnabled() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits communicationRequestEnabled(&reg, 1, 4);
   bool value = (bool)communicationRequestEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -941,7 +941,7 @@ iqs7211e_mode_t Adafruit_IQS7211E::getPowerMode() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SYSTEM, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits powerMode(&reg, 3, 0);
   iqs7211e_mode_t value = (iqs7211e_mode_t)powerMode.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (iqs7211e_mode_t)0;
   }
   return value;
@@ -958,7 +958,7 @@ bool Adafruit_IQS7211E::getTXTestEnabled() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SYSTEM, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits tXTestEnabled(&reg, 1, 15);
   bool value = (bool)tXTestEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -975,7 +975,7 @@ bool Adafruit_IQS7211E::getFlipX() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TRACKPAD, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits flipX(&reg, 1, 0);
   bool value = (bool)flipX.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -992,7 +992,7 @@ bool Adafruit_IQS7211E::getFlipY() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TRACKPAD, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits flipY(&reg, 1, 1);
   bool value = (bool)flipY.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -1009,7 +1009,7 @@ bool Adafruit_IQS7211E::getSwapXY() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TRACKPAD, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits swapXY(&reg, 1, 2);
   bool value = (bool)swapXY.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -1027,7 +1027,7 @@ uint8_t Adafruit_IQS7211E::getReceiverCount() {
   // This count controls electrode-map indexing during initialization.
   iqs7211e_word_t value;
   bool read = reg.read(&value.value);
-  if (!finishSetting(read && value.value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value.value != IQS7211E_INVALID_WORD)) {
     return (uint8_t)0;
   }
   return (uint8_t)value.bytes.high;
@@ -1045,7 +1045,7 @@ uint8_t Adafruit_IQS7211E::getTransmitterCount() {
   // Layout validation must reject a failed read before using this count.
   iqs7211e_word_t value;
   bool read = reg.read(&value.value);
-  if (!finishSetting(read && value.value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value.value != IQS7211E_INVALID_WORD)) {
     return (uint8_t)0;
   }
   return (uint8_t)value.bytes.low;
@@ -1063,7 +1063,7 @@ uint16_t Adafruit_IQS7211E::getDynamicFilterBottomSpeed() {
                               LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -1080,7 +1080,7 @@ uint16_t Adafruit_IQS7211E::getDynamicFilterTopSpeed() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_FILTER_TOP_SPEED, 2, LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -1097,7 +1097,7 @@ uint8_t Adafruit_IQS7211E::getSettingsMajorVersion() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SETTINGS_VERSION, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits settingsMajorVersion(&reg, 8, 8);
   uint8_t value = (uint8_t)settingsMajorVersion.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1114,7 +1114,7 @@ uint8_t Adafruit_IQS7211E::getSettingsMinorVersion() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SETTINGS_VERSION, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits settingsMinorVersion(&reg, 8, 0);
   uint8_t value = (uint8_t)settingsMinorVersion.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1131,7 +1131,7 @@ uint8_t Adafruit_IQS7211E::getALPSetDebounce() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_DEBOUNCE, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aLPSetDebounce(&reg, 8, 0);
   uint8_t value = (uint8_t)aLPSetDebounce.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1148,7 +1148,7 @@ uint8_t Adafruit_IQS7211E::getALPClearDebounce() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_DEBOUNCE, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aLPClearDebounce(&reg, 8, 8);
   uint8_t value = (uint8_t)aLPClearDebounce.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1165,7 +1165,7 @@ uint16_t Adafruit_IQS7211E::getXResolution() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_X_RESOLUTION, 2, LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -1182,7 +1182,7 @@ uint16_t Adafruit_IQS7211E::getYResolution() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_Y_RESOLUTION, 2, LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -1199,7 +1199,7 @@ uint8_t Adafruit_IQS7211E::getTouchSetThreshold() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_THRESHOLDS, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits touchSetThreshold(&reg, 8, 0);
   uint8_t value = (uint8_t)touchSetThreshold.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)255;
   }
   return value;
@@ -1216,7 +1216,7 @@ uint8_t Adafruit_IQS7211E::getTouchClearThreshold() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_THRESHOLDS, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits touchClearThreshold(&reg, 8, 8);
   uint8_t value = (uint8_t)touchClearThreshold.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)255;
   }
   return value;
@@ -1235,7 +1235,7 @@ uint16_t Adafruit_IQS7211E::getReportRate(iqs7211e_mode_t mode) {
                               LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -1259,7 +1259,7 @@ uint16_t Adafruit_IQS7211E::getModeTimeout(iqs7211e_mode_t mode) {
                               LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -1281,7 +1281,7 @@ bool Adafruit_IQS7211E::getAutoATIEnabled(iqs7211e_sensor_t sensor) {
   }
   Adafruit_BusIO_RegisterBits autoATIEnabled(&reg, 1, position);
   bool value = (bool)autoATIEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -1304,7 +1304,7 @@ iqs7211e_autoprox_t Adafruit_IQS7211E::getAutoProxCycles(
   }
   Adafruit_BusIO_RegisterBits autoProxCycles(&reg, 3, position);
   iqs7211e_autoprox_t value = (iqs7211e_autoprox_t)autoProxCycles.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (iqs7211e_autoprox_t)0;
   }
   return value;
@@ -1326,7 +1326,7 @@ uint8_t Adafruit_IQS7211E::getEdgeTrim(iqs7211e_axis_t axis) {
   }
   Adafruit_BusIO_RegisterBits edgeTrim(&reg, 8, position);
   uint8_t value = (uint8_t)edgeTrim.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1357,7 +1357,7 @@ bool Adafruit_IQS7211E::setATICoarseDivider(uint8_t value,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 5, 0);
-  return finishSetting(setting.write(value), true);
+  return finishAccess(setting.write(value), true);
 }
 
 /*!
@@ -1377,7 +1377,7 @@ uint8_t Adafruit_IQS7211E::getATICoarseDivider(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aTICoarseDivider(&reg, 5, 0);
   uint8_t value = (uint8_t)aTICoarseDivider.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1404,7 +1404,7 @@ bool Adafruit_IQS7211E::setATICoarseMultiplier(uint8_t value,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 4, 5);
-  return finishSetting(setting.write(value), true);
+  return finishAccess(setting.write(value), true);
 }
 
 /*!
@@ -1424,7 +1424,7 @@ uint8_t Adafruit_IQS7211E::getATICoarseMultiplier(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aTICoarseMultiplier(&reg, 4, 5);
   uint8_t value = (uint8_t)aTICoarseMultiplier.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1451,7 +1451,7 @@ bool Adafruit_IQS7211E::setATIFineDivider(uint8_t value,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 5, 9);
-  return finishSetting(setting.write(value), true);
+  return finishAccess(setting.write(value), true);
 }
 
 /*!
@@ -1471,7 +1471,7 @@ uint8_t Adafruit_IQS7211E::getATIFineDivider(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aTIFineDivider(&reg, 5, 9);
   uint8_t value = (uint8_t)aTIFineDivider.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1497,7 +1497,7 @@ bool Adafruit_IQS7211E::setATICompensationDivider(uint8_t value,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 0);
-  return finishSetting(setting.write(value), true);
+  return finishAccess(setting.write(value), true);
 }
 
 /*!
@@ -1517,7 +1517,7 @@ uint8_t Adafruit_IQS7211E::getATICompensationDivider(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aTICompensationDivider(&reg, 8, 0);
   uint8_t value = (uint8_t)aTICompensationDivider.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1540,7 +1540,7 @@ bool Adafruit_IQS7211E::setATIDriftLimit(uint8_t value,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 8);
-  return finishSetting(setting.write(value), true);
+  return finishAccess(setting.write(value), true);
 }
 
 /*!
@@ -1560,7 +1560,7 @@ uint8_t Adafruit_IQS7211E::getATIDriftLimit(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aTIDriftLimit(&reg, 8, 8);
   uint8_t value = (uint8_t)aTIDriftLimit.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1585,7 +1585,7 @@ bool Adafruit_IQS7211E::setATITarget(uint16_t counts,
     address = IQS7211E_REG_ALP_ATI_TARGET;
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
-  return finishSetting(reg.write(counts), true);
+  return finishAccess(reg.write(counts), true);
 }
 
 /*!
@@ -1604,7 +1604,7 @@ uint16_t Adafruit_IQS7211E::getATITarget(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -1620,7 +1620,7 @@ bool Adafruit_IQS7211E::setMinimumCountReATI(uint16_t counts) {
     return false;
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_MINIMUM_COUNT, 2, LSBFIRST);
-  return finishSetting(reg.write(counts), true);
+  return finishAccess(reg.write(counts), true);
 }
 
 /*!
@@ -1634,7 +1634,7 @@ uint16_t Adafruit_IQS7211E::getMinimumCountReATI() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_MINIMUM_COUNT, 2, LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -1656,7 +1656,7 @@ bool Adafruit_IQS7211E::setALPCompensation(iqs7211e_engine_t engine,
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_COMPENSATION + engine, 2,
                               LSBFIRST);
-  return finishSetting(reg.write(value), true);
+  return finishAccess(reg.write(value), true);
 }
 
 /*!
@@ -1672,7 +1672,7 @@ uint16_t Adafruit_IQS7211E::getALPCompensation(iqs7211e_engine_t engine) {
                               LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -1689,7 +1689,7 @@ bool Adafruit_IQS7211E::setReferenceUpdateTime(uint8_t seconds) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_REFERENCE_TIMING, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 8);
-  return finishSetting(setting.write(seconds), true);
+  return finishAccess(setting.write(seconds), true);
 }
 
 /*!
@@ -1703,7 +1703,7 @@ uint8_t Adafruit_IQS7211E::getReferenceUpdateTime() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_REFERENCE_TIMING, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits referenceUpdateTime(&reg, 8, 8);
   uint8_t value = (uint8_t)referenceUpdateTime.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1723,7 +1723,7 @@ bool Adafruit_IQS7211E::setATIRetryTime(uint8_t seconds) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_REFERENCE_TIMING, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 0);
-  return finishSetting(setting.write(seconds), true);
+  return finishAccess(setting.write(seconds), true);
 }
 
 /*!
@@ -1737,7 +1737,7 @@ uint8_t Adafruit_IQS7211E::getATIRetryTime() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_REFERENCE_TIMING, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aTIRetryTime(&reg, 8, 0);
   uint8_t value = (uint8_t)aTIRetryTime.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1757,7 +1757,7 @@ bool Adafruit_IQS7211E::setCommunicationTimeout(uint16_t milliseconds) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_COMMUNICATION_TIMEOUT, 2,
                               LSBFIRST);
-  return finishSetting(reg.write(milliseconds), true);
+  return finishAccess(reg.write(milliseconds), true);
 }
 
 /*!
@@ -1772,7 +1772,7 @@ uint16_t Adafruit_IQS7211E::getCommunicationTimeout() {
                               LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -1789,7 +1789,7 @@ bool Adafruit_IQS7211E::enableManualMode(bool enabled) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 7);
-  return finishSetting(setting.write(enabled), true);
+  return finishAccess(setting.write(enabled), true);
 }
 
 /*!
@@ -1803,7 +1803,7 @@ bool Adafruit_IQS7211E::getManualModeEnabled() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits manualModeEnabled(&reg, 1, 7);
   bool value = (bool)manualModeEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -1820,7 +1820,7 @@ bool Adafruit_IQS7211E::enableEventMode(bool enabled) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 8);
-  return finishSetting(setting.write(enabled), true);
+  return finishAccess(setting.write(enabled), true);
 }
 
 /*!
@@ -1834,7 +1834,7 @@ bool Adafruit_IQS7211E::getEventModeEnabled() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits eventModeEnabled(&reg, 1, 8);
   bool value = (bool)eventModeEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -1851,7 +1851,7 @@ bool Adafruit_IQS7211E::enableWatchdog(bool enabled) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 5);
-  return finishSetting(setting.write(enabled), true);
+  return finishAccess(setting.write(enabled), true);
 }
 
 /*!
@@ -1865,7 +1865,7 @@ bool Adafruit_IQS7211E::getWatchdogEnabled() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_CONFIG, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits watchdogEnabled(&reg, 1, 5);
   bool value = (bool)watchdogEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -1882,7 +1882,7 @@ bool Adafruit_IQS7211E::setOscillator(iqs7211e_oscillator_t oscillator) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_OSCILLATOR, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 4);
-  return finishSetting(setting.write(oscillator), true);
+  return finishAccess(setting.write(oscillator), true);
 }
 
 /*!
@@ -1897,7 +1897,7 @@ iqs7211e_oscillator_t Adafruit_IQS7211E::getOscillator() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_OSCILLATOR, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits oscillator(&reg, 1, 4);
   iqs7211e_oscillator_t value = (iqs7211e_oscillator_t)oscillator.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (iqs7211e_oscillator_t)0;
   }
   return value;
@@ -1917,7 +1917,7 @@ bool Adafruit_IQS7211E::setOscillatorAdjustment(uint8_t adjustment) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_OSCILLATOR, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 4, 0);
-  return finishSetting(setting.write(adjustment), true);
+  return finishAccess(setting.write(adjustment), true);
 }
 
 /*!
@@ -1932,7 +1932,7 @@ uint8_t Adafruit_IQS7211E::getOscillatorAdjustment() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_OSCILLATOR, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits oscillatorAdjustment(&reg, 4, 0);
   uint8_t value = (uint8_t)oscillatorAdjustment.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -1949,7 +1949,7 @@ bool Adafruit_IQS7211E::setALPSensingMethod(iqs7211e_sensing_t method) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_SETUP, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 8);
-  return finishSetting(setting.write(method), true);
+  return finishAccess(setting.write(method), true);
 }
 
 /*!
@@ -1964,7 +1964,7 @@ iqs7211e_sensing_t Adafruit_IQS7211E::getALPSensingMethod() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_SETUP, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aLPSensingMethod(&reg, 1, 8);
   iqs7211e_sensing_t value = (iqs7211e_sensing_t)aLPSensingMethod.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (iqs7211e_sensing_t)0;
   }
   return value;
@@ -1981,7 +1981,7 @@ bool Adafruit_IQS7211E::enableALPCountFilter(bool enabled) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_SETUP, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 9);
-  return finishSetting(setting.write(enabled), true);
+  return finishAccess(setting.write(enabled), true);
 }
 
 /*!
@@ -1995,7 +1995,7 @@ bool Adafruit_IQS7211E::getALPCountFilterEnabled() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_SETUP, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits aLPCountFilterEnabled(&reg, 1, 9);
   bool value = (bool)aLPCountFilterEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -2011,7 +2011,7 @@ bool Adafruit_IQS7211E::setALPThreshold(uint16_t counts) {
     return false;
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_THRESHOLD, 2, LSBFIRST);
-  return finishSetting(reg.write(counts), true);
+  return finishAccess(reg.write(counts), true);
 }
 
 /*!
@@ -2025,7 +2025,7 @@ uint16_t Adafruit_IQS7211E::getALPThreshold() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_THRESHOLD, 2, LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -2045,7 +2045,7 @@ bool Adafruit_IQS7211E::setALPCountBeta(iqs7211e_low_power_t mode,
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_FILTER + mode, 2,
                               LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 0);
-  return finishSetting(setting.write(beta), true);
+  return finishAccess(setting.write(beta), true);
 }
 
 /*!
@@ -2062,7 +2062,7 @@ uint8_t Adafruit_IQS7211E::getALPCountBeta(iqs7211e_low_power_t mode) {
                               LSBFIRST);
   Adafruit_BusIO_RegisterBits aLPCountBeta(&reg, 8, 0);
   uint8_t value = (uint8_t)aLPCountBeta.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -2082,7 +2082,7 @@ bool Adafruit_IQS7211E::setALPReferenceBeta(iqs7211e_low_power_t mode,
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_ALP_FILTER + mode, 2,
                               LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 8);
-  return finishSetting(setting.write(beta), true);
+  return finishAccess(setting.write(beta), true);
 }
 
 /*!
@@ -2099,7 +2099,7 @@ uint8_t Adafruit_IQS7211E::getALPReferenceBeta(iqs7211e_low_power_t mode) {
                               LSBFIRST);
   Adafruit_BusIO_RegisterBits aLPReferenceBeta(&reg, 8, 8);
   uint8_t value = (uint8_t)aLPReferenceBeta.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -2125,7 +2125,7 @@ bool Adafruit_IQS7211E::setConversionPeriod(uint8_t period,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 0);
-  return finishSetting(setting.write(period), true);
+  return finishAccess(setting.write(period), true);
 }
 
 /*!
@@ -2145,7 +2145,7 @@ uint8_t Adafruit_IQS7211E::getConversionPeriod(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits conversionPeriod(&reg, 8, 0);
   uint8_t value = (uint8_t)conversionPeriod.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -2171,7 +2171,7 @@ bool Adafruit_IQS7211E::setConversionFraction(uint8_t fraction,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 8);
-  return finishSetting(setting.write(fraction), true);
+  return finishAccess(setting.write(fraction), true);
 }
 
 /*!
@@ -2191,7 +2191,7 @@ uint8_t Adafruit_IQS7211E::getConversionFraction(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits conversionFraction(&reg, 8, 8);
   uint8_t value = (uint8_t)conversionFraction.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -2213,7 +2213,7 @@ bool Adafruit_IQS7211E::enableNMStatic(bool enabled, iqs7211e_sensor_t sensor) {
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 15);
-  return finishSetting(setting.write(enabled), true);
+  return finishAccess(setting.write(enabled), true);
 }
 
 /*!
@@ -2232,7 +2232,7 @@ bool Adafruit_IQS7211E::getNMStaticEnabled(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits nMStaticEnabled(&reg, 1, 15);
   bool value = (bool)nMStaticEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -2255,7 +2255,7 @@ bool Adafruit_IQS7211E::enableHalfVoltDischarge(bool enabled,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 14);
-  return finishSetting(setting.write(enabled), true);
+  return finishAccess(setting.write(enabled), true);
 }
 
 /*!
@@ -2274,7 +2274,7 @@ bool Adafruit_IQS7211E::getHalfVoltDischargeEnabled(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits halfVoltDischargeEnabled(&reg, 1, 14);
   bool value = (bool)halfVoltDischargeEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -2296,7 +2296,7 @@ bool Adafruit_IQS7211E::enableRFFilter(bool enabled, iqs7211e_sensor_t sensor) {
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 13);
-  return finishSetting(setting.write(enabled), true);
+  return finishAccess(setting.write(enabled), true);
 }
 
 /*!
@@ -2315,7 +2315,7 @@ bool Adafruit_IQS7211E::getRFFilterEnabled(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits rFFilterEnabled(&reg, 1, 13);
   bool value = (bool)rFFilterEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -2338,7 +2338,7 @@ bool Adafruit_IQS7211E::setChargeCapacitor(iqs7211e_capacitor_t capacitor,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 12);
-  return finishSetting(setting.write(capacitor), true);
+  return finishAccess(setting.write(capacitor), true);
 }
 
 /*!
@@ -2358,7 +2358,7 @@ iqs7211e_capacitor_t Adafruit_IQS7211E::getChargeCapacitor(
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits chargeCapacitor(&reg, 1, 12);
   iqs7211e_capacitor_t value = (iqs7211e_capacitor_t)chargeCapacitor.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (iqs7211e_capacitor_t)0;
   }
   return value;
@@ -2381,7 +2381,7 @@ bool Adafruit_IQS7211E::setOpampBias(iqs7211e_bias_t bias,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 2, 10);
-  return finishSetting(setting.write(bias), true);
+  return finishAccess(setting.write(bias), true);
 }
 
 /*!
@@ -2400,7 +2400,7 @@ iqs7211e_bias_t Adafruit_IQS7211E::getOpampBias(iqs7211e_sensor_t sensor) {
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits opampBias(&reg, 2, 10);
   iqs7211e_bias_t value = (iqs7211e_bias_t)opampBias.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (iqs7211e_bias_t)0;
   }
   return value;
@@ -2423,7 +2423,7 @@ bool Adafruit_IQS7211E::setCountLimit(iqs7211e_count_limit_t limit,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 2, 8);
-  return finishSetting(setting.write(limit), true);
+  return finishAccess(setting.write(limit), true);
 }
 
 /*!
@@ -2444,7 +2444,7 @@ iqs7211e_count_limit_t Adafruit_IQS7211E::getCountLimit(
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits countLimit(&reg, 2, 8);
   iqs7211e_count_limit_t value = (iqs7211e_count_limit_t)countLimit.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (iqs7211e_count_limit_t)0;
   }
   return value;
@@ -2467,7 +2467,7 @@ bool Adafruit_IQS7211E::setInitialDelay(iqs7211e_init_delay_t cycles,
   }
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 2, 0);
-  return finishSetting(setting.write(cycles), true);
+  return finishAccess(setting.write(cycles), true);
 }
 
 /*!
@@ -2488,7 +2488,7 @@ iqs7211e_init_delay_t Adafruit_IQS7211E::getInitialDelay(
   Adafruit_BusIO_Register reg(_i2c, address, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits initialDelay(&reg, 2, 0);
   iqs7211e_init_delay_t value = (iqs7211e_init_delay_t)initialDelay.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (iqs7211e_init_delay_t)0;
   }
   return value;
@@ -2508,7 +2508,7 @@ bool Adafruit_IQS7211E::setMaxTouches(uint8_t touches) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TX_COUNT, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 8);
-  return finishSetting(setting.write(touches), true);
+  return finishAccess(setting.write(touches), true);
 }
 
 /*!
@@ -2522,7 +2522,7 @@ uint8_t Adafruit_IQS7211E::getMaxTouches() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TX_COUNT, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits maxTouches(&reg, 8, 8);
   uint8_t value = (uint8_t)maxTouches.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -2539,7 +2539,7 @@ bool Adafruit_IQS7211E::enableMAVFilter(bool enabled) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TRACKPAD, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 5);
-  return finishSetting(setting.write(enabled), true);
+  return finishAccess(setting.write(enabled), true);
 }
 
 /*!
@@ -2553,7 +2553,7 @@ bool Adafruit_IQS7211E::getMAVFilterEnabled() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TRACKPAD, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits mAVFilterEnabled(&reg, 1, 5);
   bool value = (bool)mAVFilterEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -2570,7 +2570,7 @@ bool Adafruit_IQS7211E::enableIIRFilter(bool enabled) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TRACKPAD, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 3);
-  return finishSetting(setting.write(enabled), true);
+  return finishAccess(setting.write(enabled), true);
 }
 
 /*!
@@ -2584,7 +2584,7 @@ bool Adafruit_IQS7211E::getIIRFilterEnabled() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TRACKPAD, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits iIRFilterEnabled(&reg, 1, 3);
   bool value = (bool)iIRFilterEnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -2601,7 +2601,7 @@ bool Adafruit_IQS7211E::enableStaticIIR(bool enabled) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TRACKPAD, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 1, 4);
-  return finishSetting(setting.write(enabled), true);
+  return finishAccess(setting.write(enabled), true);
 }
 
 /*!
@@ -2616,7 +2616,7 @@ bool Adafruit_IQS7211E::getStaticIIREnabled() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TRACKPAD, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits staticIIREnabled(&reg, 1, 4);
   bool value = (bool)staticIIREnabled.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (bool)0;
   }
   return value;
@@ -2633,7 +2633,7 @@ bool Adafruit_IQS7211E::setDynamicFilterBeta(uint8_t beta) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_FILTER_BETA, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 0);
-  return finishSetting(setting.write(beta), true);
+  return finishAccess(setting.write(beta), true);
 }
 
 /*!
@@ -2648,7 +2648,7 @@ uint8_t Adafruit_IQS7211E::getDynamicFilterBeta() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_FILTER_BETA, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits dynamicFilterBeta(&reg, 8, 0);
   uint8_t value = (uint8_t)dynamicFilterBeta.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -2665,7 +2665,7 @@ bool Adafruit_IQS7211E::setStaticFilterBeta(uint8_t beta) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_FILTER_BETA, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 8);
-  return finishSetting(setting.write(beta), true);
+  return finishAccess(setting.write(beta), true);
 }
 
 /*!
@@ -2680,7 +2680,7 @@ uint8_t Adafruit_IQS7211E::getStaticFilterBeta() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_FILTER_BETA, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits staticFilterBeta(&reg, 8, 8);
   uint8_t value = (uint8_t)staticFilterBeta.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -2697,7 +2697,7 @@ bool Adafruit_IQS7211E::setFingerSplitFactor(uint8_t factor) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_FINGER_SPLIT, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 8);
-  return finishSetting(setting.write(factor), true);
+  return finishAccess(setting.write(factor), true);
 }
 
 /*!
@@ -2712,7 +2712,7 @@ uint8_t Adafruit_IQS7211E::getFingerSplitFactor() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_FINGER_SPLIT, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits fingerSplitFactor(&reg, 8, 8);
   uint8_t value = (uint8_t)fingerSplitFactor.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -2729,7 +2729,7 @@ bool Adafruit_IQS7211E::setStationaryThreshold(uint8_t distance) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_FINGER_SPLIT, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 0);
-  return finishSetting(setting.write(distance), true);
+  return finishAccess(setting.write(distance), true);
 }
 
 /*!
@@ -2744,7 +2744,7 @@ uint8_t Adafruit_IQS7211E::getStationaryThreshold() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_FINGER_SPLIT, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits stationaryThreshold(&reg, 8, 0);
   uint8_t value = (uint8_t)stationaryThreshold.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -2762,7 +2762,7 @@ bool Adafruit_IQS7211E::setSwipeAngle(uint8_t tangent) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_GESTURE_SETTINGS, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 0);
-  return finishSetting(setting.write(tangent), true);
+  return finishAccess(setting.write(tangent), true);
 }
 
 /*!
@@ -2777,7 +2777,7 @@ uint8_t Adafruit_IQS7211E::getSwipeAngle() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_GESTURE_SETTINGS, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits swipeAngle(&reg, 8, 0);
   uint8_t value = (uint8_t)swipeAngle.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -2794,7 +2794,7 @@ bool Adafruit_IQS7211E::setPalmThreshold(uint8_t channels) {
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_GESTURE_SETTINGS, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits setting(&reg, 8, 8);
-  return finishSetting(setting.write(channels), true);
+  return finishAccess(setting.write(channels), true);
 }
 
 /*!
@@ -2809,7 +2809,7 @@ uint8_t Adafruit_IQS7211E::getPalmThreshold() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_GESTURE_SETTINGS, 2, LSBFIRST);
   Adafruit_BusIO_RegisterBits palmThreshold(&reg, 8, 8);
   uint8_t value = (uint8_t)palmThreshold.read();
-  if (!finishSetting(true)) {
+  if (!finishAccess(true)) {
     return (uint8_t)0;
   }
   return value;
@@ -2825,7 +2825,7 @@ bool Adafruit_IQS7211E::setTapTime(uint16_t milliseconds) {
     return false;
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TAP_TIME, 2, LSBFIRST);
-  return finishSetting(reg.write(milliseconds), true);
+  return finishAccess(reg.write(milliseconds), true);
 }
 
 /*!
@@ -2840,7 +2840,7 @@ uint16_t Adafruit_IQS7211E::getTapTime() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TAP_TIME, 2, LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -2856,7 +2856,7 @@ bool Adafruit_IQS7211E::setAirTime(uint16_t milliseconds) {
     return false;
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_AIR_TIME, 2, LSBFIRST);
-  return finishSetting(reg.write(milliseconds), true);
+  return finishAccess(reg.write(milliseconds), true);
 }
 
 /*!
@@ -2871,7 +2871,7 @@ uint16_t Adafruit_IQS7211E::getAirTime() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_AIR_TIME, 2, LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -2887,7 +2887,7 @@ bool Adafruit_IQS7211E::setTapDistance(uint16_t distance) {
     return false;
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TAP_DISTANCE, 2, LSBFIRST);
-  return finishSetting(reg.write(distance), true);
+  return finishAccess(reg.write(distance), true);
 }
 
 /*!
@@ -2902,7 +2902,7 @@ uint16_t Adafruit_IQS7211E::getTapDistance() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_TAP_DISTANCE, 2, LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -2918,7 +2918,7 @@ bool Adafruit_IQS7211E::setHoldTime(uint16_t milliseconds) {
     return false;
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_HOLD_TIME, 2, LSBFIRST);
-  return finishSetting(reg.write(milliseconds), true);
+  return finishAccess(reg.write(milliseconds), true);
 }
 
 /*!
@@ -2933,7 +2933,7 @@ uint16_t Adafruit_IQS7211E::getHoldTime() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_HOLD_TIME, 2, LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -2949,7 +2949,7 @@ bool Adafruit_IQS7211E::setSwipeTime(uint16_t milliseconds) {
     return false;
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SWIPE_TIME, 2, LSBFIRST);
-  return finishSetting(reg.write(milliseconds), true);
+  return finishAccess(reg.write(milliseconds), true);
 }
 
 /*!
@@ -2964,7 +2964,7 @@ uint16_t Adafruit_IQS7211E::getSwipeTime() {
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SWIPE_TIME, 2, LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -2983,7 +2983,7 @@ bool Adafruit_IQS7211E::setSwipeInitialDistance(iqs7211e_axis_t axis,
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SWIPE_INITIAL + axis, 2,
                               LSBFIRST);
-  return finishSetting(reg.write(distance), true);
+  return finishAccess(reg.write(distance), true);
 }
 
 /*!
@@ -2999,7 +2999,7 @@ uint16_t Adafruit_IQS7211E::getSwipeInitialDistance(iqs7211e_axis_t axis) {
                               LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;
@@ -3018,7 +3018,7 @@ bool Adafruit_IQS7211E::setSwipeConsecutiveDistance(iqs7211e_axis_t axis,
   }
   Adafruit_BusIO_Register reg(_i2c, IQS7211E_REG_SWIPE_CONSECUTIVE + axis, 2,
                               LSBFIRST);
-  return finishSetting(reg.write(distance), true);
+  return finishAccess(reg.write(distance), true);
 }
 
 /*!
@@ -3034,7 +3034,7 @@ uint16_t Adafruit_IQS7211E::getSwipeConsecutiveDistance(iqs7211e_axis_t axis) {
                               LSBFIRST);
   uint16_t value;
   bool read = reg.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return (uint16_t)0;
   }
   return (uint16_t)value;

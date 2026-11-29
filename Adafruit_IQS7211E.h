@@ -522,7 +522,7 @@ class Adafruit_IQS7211E {
 
  private:
   bool prepareCommunication(bool requireInitialized = true);
-  bool finishSetting(bool success, bool changed = false);
+  bool finishAccess(bool success, bool changed = false);
   bool argumentError();
   bool endCommunication();
   bool readChannelBank(uint8_t bank, uint16_t* values);

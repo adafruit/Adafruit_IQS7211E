@@ -100,7 +100,7 @@ bool Adafruit_IQS7211E::begin(TwoWire* wire, int16_t readyPin) {
       continue;
     }
     Adafruit_BusIO_Register setting(_i2c, address, 2, LSBFIRST);
-    if (!finishSetting(setting.write((uint16_t)0))) {
+    if (!finishAccess(setting.write((uint16_t)0))) {
       endConfiguration();
       return false;
     }
@@ -224,7 +224,7 @@ bool Adafruit_IQS7211E::begin(TwoWire* wire, int16_t readyPin) {
   // Section 9.3.1: acknowledge reset only after replacing the settings.
   Adafruit_BusIO_Register system(_i2c, IQS7211E_REG_SYSTEM, 2, LSBFIRST);
   bool written = system.write(IQS7211E_COMMAND_ACK_RESET);
-  finishSetting(written);
+  finishAccess(written);
   bool ended = endConfiguration();
   if (!written || !ended) {
     _error = IQS7211E_ERROR_I2C;
@@ -250,7 +250,7 @@ uint16_t Adafruit_IQS7211E::getProductNumber() {
   Adafruit_BusIO_Register product(_i2c, IQS7211E_REG_PRODUCT, 2, LSBFIRST);
   uint16_t value;
   bool read = product.read(&value);
-  if (!finishSetting(read && value != IQS7211E_INVALID_WORD)) {
+  if (!finishAccess(read && value != IQS7211E_INVALID_WORD)) {
     return 0;
   }
   return value;
@@ -266,7 +266,7 @@ int16_t Adafruit_IQS7211E::getFirmwareMajor() {
                                   LSBFIRST);
   uint16_t value;
   bool read = version.read(&value);
-  if (!finishSetting(read && value <= 255)) {
+  if (!finishAccess(read && value <= 255)) {
     return -1;
   }
   return value;
@@ -282,7 +282,7 @@ int16_t Adafruit_IQS7211E::getFirmwareMinor() {
                                   LSBFIRST);
   uint16_t value;
   bool read = version.read(&value);
-  if (!finishSetting(read && value <= 255)) {
+  if (!finishAccess(read && value <= 255)) {
     return -1;
   }
   return value;
@@ -590,5 +590,5 @@ bool Adafruit_IQS7211E::readChannelBank(uint8_t bank, uint16_t* values) {
       }
     }
   }
-  return finishSetting(read);
+  return finishAccess(read);
 }
