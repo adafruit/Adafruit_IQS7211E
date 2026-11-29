@@ -15,7 +15,7 @@ Adafruit_IQS7211E::~Adafruit_IQS7211E() {
 
 /*!
  * @brief Initialize and calibrate all 42 points on Rev B or repaired Rev A.
- * @param wire I2C bus. The driver initializes it at 100 kHz.
+ * @param wire I2C bus. Uses the platform's default bus speed.
  * @param readyPin Optional active-low RDY input; -1 uses I2C polling only.
  * No MCU pull-up or interrupt is enabled. Keep the pad untouched during
  * begin().
@@ -43,7 +43,6 @@ bool Adafruit_IQS7211E::begin(TwoWire* wire, int16_t readyPin) {
     _error = IQS7211E_ERROR_I2C;
     return false;
   }
-  _i2c->setSpeed(100000);
 #if defined(WIRE_HAS_TIMEOUT)
   wire->setWireTimeout(250000, true);
 #endif
